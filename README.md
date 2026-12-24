@@ -1,13 +1,13 @@
 # webpack-dev
 
-静的HTMLサイト向けのWebpack開発環境です。
+静的HTMLサイト向けの開発環境です。ビルドには [Bun](https://bun.com/) を使います。
 既存のHTMLファイルに対してSCSS、TypeScript、画像最適化機能を含む包括的な開発環境を提供します。
 
 ## 特徴
 
 - ✅ SCSS → CSS コンパイル
 - ✅ TypeScript → JavaScript トランスパイル
-- ✅ 画像圧縮（imagemin）
+- ✅ 画像圧縮（Bun.Image / gifsicle / SVGO）
 - ✅ WebP変換
 - ✅ Tailwind CSS v4 対応
 - ✅ ライブリロード（BrowserSync）
@@ -21,8 +21,6 @@
 ```sh
 bun install
 ```
-
-> 移行中のため、インストールには `.node-version` の Node.js も必要です（画像圧縮ツールの導入に使用）。
 
 ## 開発環境の起動
 
@@ -73,9 +71,10 @@ ASSETS_OUTPUT_DIR=_assets
 
 | コマンド | 説明 |
 |---------|------|
-| `bun start` | 開発サーバー起動（webpack watch + BrowserSync + task watch） |
-| `bun run build` | 本番ビルド |
-| `bun run webpack:watch` | Webpackのみ監視 |
+| `bun start` | 開発サーバー起動（ビルドの監視 + BrowserSync） |
+| `bun run build` | 型チェック + 本番ビルド |
+| `bun run build:watch` | ビルドの監視のみ |
+| `bun run typecheck` | 型チェックのみ |
 | `bun run serve` | BrowserSyncのみ起動 |
 | `bun run lint` | ESLint実行 |
 | `bun run lint:css` | Stylelint実行 |
@@ -107,7 +106,9 @@ project/
 │       ├── js/            # JavaScript/TypeScript
 │       └── img/           # 画像
 ├── .env                   # 環境設定
-├── webpack.config.js      # Webpack設定
+├── scripts/               # ビルドスクリプト
+│   ├── build.ts           # 入口（本番ビルド / --watch で監視）
+│   └── build/             # JS・CSS・画像ごとの処理と設定
 ├── package.json
 └── その他設定ファイル
 ```
@@ -116,17 +117,21 @@ project/
 
 ### 圧縮
 `COMPRESS_IMAGES=true` で以下の最適化を実行：
-- **JPEG**: mozjpeg (品質80%)
-- **PNG**: pngquant (品質60-80%)
+- **JPEG**: Bun.Image (品質80、プログレッシブ)
+- **PNG**: Bun.Image (256色に減色)
 - **GIF**: gifsicle (インターレース有効)
-- **SVG**: svgo (viewBox保持)
+- **SVG**: SVGO (viewBox保持)
+
+圧縮して元より大きくなる画像は、元のまま出力します。
 
 ### WebP変換
-`CONVERT_TO_WEBP=true` で JPG/PNG/GIF を WebP に変換し、元ファイルは htdocs には出力されません（src には残ります）。
+`CONVERT_TO_WEBP=true` で JPG/PNG を WebP に変換し、元ファイルは htdocs には出力されません（src には残ります）。GIF と SVG は変換しません。
 
 ## 注意事項
 
 - 出力先を変更した場合は、HTMLファイルのアセットパスも更新してください
-- 画像ファイルは webpack のエントリーとして自動登録されます
+- 監視中（`bun start`）の CSS は `MINIFY` の設定にかかわらず圧縮しません。ソースマップを元の SCSS に正しく対応させるためです
+- JS の構文は古いブラウザ向けに変換しません（対象は主要ブラウザの最新2バージョン）
+- `src` から削除したファイルの出力は `htdocs` に残ります。不要なら手動で削除してください
 - `_` で始まる SCSS ファイルは個別にビルドされません（import専用）
 
