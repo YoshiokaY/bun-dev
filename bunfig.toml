@@ -1,0 +1,3 @@
+[run]
+# package.json のスクリプトを Node ではなく Bun で動かす
+bun = true

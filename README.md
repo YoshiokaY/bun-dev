@@ -16,14 +16,18 @@
 
 ## インストール
 
+[Bun](https://bun.com/) の最新版を使います。
+
 ```sh
-npm install
+bun install
 ```
+
+> 移行中のため、インストールには `.node-version` の Node.js も必要です（画像圧縮ツールの導入に使用）。
 
 ## 開発環境の起動
 
 ```sh
-npm start
+bun start
 ```
 
 http://localhost:3000 でサイトが開きます。
@@ -31,7 +35,7 @@ http://localhost:3000 でサイトが開きます。
 ## ビルド
 
 ```sh
-npm run build
+bun run build
 ```
 
 ## 環境設定
@@ -69,14 +73,15 @@ ASSETS_OUTPUT_DIR=_assets
 
 | コマンド | 説明 |
 |---------|------|
-| `npm start` | 開発サーバー起動（webpack watch + BrowserSync + task watch） |
-| `npm run build` | 本番ビルド |
-| `npm run webpack:watch` | Webpackのみ監視 |
-| `npm run serve` | BrowserSyncのみ起動 |
-| `npm run lint` | ESLint実行 |
-| `npm run lint:css` | Stylelint実行 |
-| `npm run lint:markup` | MarkupLint実行 |
-| `npm run lint:all` | 全リンター実行 |
+| `bun start` | 開発サーバー起動（webpack watch + BrowserSync + task watch） |
+| `bun run build` | 本番ビルド |
+| `bun run webpack:watch` | Webpackのみ監視 |
+| `bun run serve` | BrowserSyncのみ起動 |
+| `bun run lint` | ESLint実行 |
+| `bun run lint:css` | Stylelint実行 |
+| `bun run lint:markup` | MarkupLint実行（自動修正あり） |
+| `bun run lint:markup:check` | MarkupLint実行（検査のみ・CI用） |
+| `bun run lint:all` | 全リンター実行 |
 
 ## リンター・フォーマッター
 

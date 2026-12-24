@@ -24,9 +24,19 @@ jobs:
         with:
           fetch-depth: 0 # 全履歴を取得（変更ファイルの検出用）
 
-      # 依存関係のインストール
+      # Bun のセットアップ（常に最新版を使う）
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # 依存関係のインストール（bun.lock と食い違う場合は失敗させる）
       - name: Install dependencies
-        run: npm install
+        run: bun install --frozen-lockfile
+
+      # 脆弱性の確認（Bun 移行のフェーズ3が終わるまでは警告のみ）
+      - name: Audit dependencies
+        run: bun audit || echo "::warning::bun audit で脆弱性が見つかったか、確認に失敗しました"
 
       # 変更されたファイルの検出（オプション）
       - name: Get changed files
@@ -40,7 +50,7 @@ jobs:
       # JavaScript/TypeScriptのリント
       - name: Run ESLint
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: npm run lint
+        run: bun run lint
         continue-on-error: true # エラーでも続行
 
       # ESLintのレポート生成
@@ -55,7 +65,7 @@ jobs:
       # SCSSのリント
       - name: Run Stylelint
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: npm run lint:css
+        run: bun run lint:css
         continue-on-error: true
 
       # Stylelintのレポート生成

@@ -1,0 +1,7 @@
+# Dependabot のセキュリティ更新は Bun に対応していないため、定期的なバージョン更新で補う
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"

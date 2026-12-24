@@ -14,14 +14,14 @@ const __dirname = path.dirname(__filename);
 const entries = {};
 
 // JS/TSファイルのエントリー（直下ファイルのみ）
-const jsFiles = await glob("src/_assets/js/*.{js,ts}");
+const jsFiles = glob.sync("src/_assets/js/*.{js,ts}");
 jsFiles.forEach((file) => {
   const name = path.basename(file, path.extname(file));
   entries[`js/${name}`] = file;
 });
 
 // SCSSファイルのエントリー（_から始まるファイルは除く）
-const scssFiles = await glob("src/_assets/css/**/*.scss", {
+const scssFiles = glob.sync("src/_assets/css/**/*.scss", {
   ignore: ["**//_*.scss"],
 });
 scssFiles.forEach((file) => {
@@ -30,7 +30,7 @@ scssFiles.forEach((file) => {
 });
 
 // 画像ファイルのエントリー
-const imageFiles = await glob("src/_assets/img/**/*.{jpg,jpeg,png,gif,svg}");
+const imageFiles = glob.sync("src/_assets/img/**/*.{jpg,jpeg,png,gif,svg}");
 imageFiles.forEach((file) => {
   const relativePath = path.relative("src/_assets/img", file);
   const name = relativePath.replace(/\.(jpg|jpeg|png|gif|svg)$/, "");
