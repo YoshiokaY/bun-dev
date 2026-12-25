@@ -1,4 +1,5 @@
 @import "tailwindcss";
 
-/* ビルドスクリプト内の単語をクラス名として拾わせない（パスは style.scss の場所が基準） */
+/* ビルドスクリプトと CI の設定にある単語をクラス名として拾わせない（パスは style.scss の場所が基準） */
 @source not "../../../scripts";
+@source not "../../../.github";

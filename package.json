@@ -1,7 +1,7 @@
 {
-  "name": "webpack-dev",
+  "name": "bun-dev",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "start": "bun scripts/dev.ts",
@@ -18,7 +18,8 @@
     "lint:ci": "bun run --sequential lint:js:ci lint:css:ci lint:markup:ci",
     "lint:js:ci": "oxlint src scripts --format json > oxlint-report.json",
     "lint:css:ci": "stylelint 'src/**/*.scss' --formatter json > stylelint-report.json",
-    "lint:markup:ci": "markuplint 'htdocs/**/*.{html,php}' -f JSON > markuplint-report.json"
+    "lint:markup:ci": "markuplint 'htdocs/**/*.{html,php}' -f JSON > markuplint-report.json",
+    "audit:check": "bun audit --audit-level=high --ignore=GHSA-42h4-gpjh-8xhf --ignore=GHSA-67qx-9g9r-35qr"
   },
   "browserslist": [
     "last 2 version",

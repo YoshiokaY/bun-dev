@@ -35,10 +35,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       # 脆弱性の確認（high 以上があれば失敗させる）
-      # 除外中の2件は SVGO が使う domutils の問題。自分たちの SVG しか処理しないので影響は小さい
-      # SVGO が対応したら --ignore を外す
       - name: Audit dependencies
-        run: bun audit --audit-level=high --ignore=GHSA-42h4-gpjh-8xhf --ignore=GHSA-67qx-9g9r-35qr
+        run: bun run audit:check
 
       # 変更されたファイルの検出（オプション）
       - name: Get changed files

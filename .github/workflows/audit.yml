@@ -1,0 +1,30 @@
+name: Weekly audit
+# PR がない時期でも脆弱性に気づけるように、週1回確認する（high 以上があれば失敗し、GitHub から通知が届く）
+on:
+  schedule:
+    - cron: "17 0 * * 1" # 毎週月曜 9:17（日本時間）
+  workflow_dispatch: # Actions の画面から手動でも実行できる
+permissions:
+  contents: read
+jobs:
+  Audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    steps:
+      # リポジトリのチェックアウト
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Bun のセットアップ（常に最新版を使う）
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # 依存関係のインストール（bun.lock と食い違う場合は失敗させる）
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # 脆弱性の確認
+      - name: Audit dependencies
+        run: bun run audit:check

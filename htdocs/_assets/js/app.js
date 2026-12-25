@@ -14,3 +14,6 @@
     new HogeScript;
   });
 })();
+
+//# debugId=00C90E374D6AB5B664756E2164756E21
+//# sourceMappingURL=app.js.map

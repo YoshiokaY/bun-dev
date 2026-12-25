@@ -1,4 +1,4 @@
-# webpack-dev
+# bun-dev
 
 静的HTMLサイト向けの開発環境です。ビルドには [Bun](https://bun.com/) を使います。
 既存のHTMLファイルに対してSCSS、TypeScript、画像最適化機能を含む包括的な開発環境を提供します。
@@ -86,6 +86,7 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run lint:markup` | MarkupLint実行（自動修正あり） |
 | `bun run lint:markup:check` | MarkupLint実行（検査のみ・CI用） |
 | `bun run lint:all` | 全リンター実行 |
+| `bun run audit:check` | 脆弱性の確認（high 以上で失敗・CI用） |
 
 ## リンター・フォーマッター
 
@@ -135,6 +136,14 @@ project/
 
 ### WebP変換
 `CONVERT_TO_WEBP=true` で JPG/PNG を WebP に変換し、元ファイルは htdocs には出力されません（src には残ります）。GIF と SVG は変換しません。
+
+## 脆弱性の確認
+
+PR を出したときと、週1回（月曜の朝）に CI で `bun run audit:check` を実行します。high 以上の脆弱性があると失敗します。
+
+- Dependabot のセキュリティ更新は Bun に対応していないため、この確認で補っています
+- `package.json` で除外している2件は、SVGO が使う domutils の問題です。自分たちの SVG しか処理しないので影響は小さいと判断しました。SVGO が対応したら `--ignore` を外してください
+- 公開リポジトリでは、60日間動きがないと GitHub が週1回の実行を止めます。止まったら Actions の画面から有効に戻してください
 
 ## 注意事項
 
