@@ -10,6 +10,8 @@ const env = process.env;
 export const isWatch = process.argv.includes("--watch") || path.basename(Bun.main) === "dev.ts";
 /** htdocs を書き換えず、一時フォルダに出力してビルドの成否だけを確かめるか */
 export const isCheck = process.argv.includes("--check");
+/** 一時フォルダに出力するか（scripts/page.ts も htdocs を書き換えない）。フォルダは呼び出し側で消す */
+const usesTempDir = isCheck || path.basename(Bun.main) === "page.ts";
 
 /** CSS・JS を圧縮する（デフォルト: true） */
 export const shouldMinify = env.MINIFY !== "false";
@@ -21,7 +23,9 @@ export const shouldConvertToWebP = env.CONVERT_TO_WEBP === "true";
 export const rootDir = path.resolve(import.meta.dir, "../..");
 export const srcDir = path.join(rootDir, "src/_assets");
 export const publicDir = path.join(rootDir, "htdocs");
-export const outDir = isCheck ? mkdtempSync(path.join(tmpdir(), "bun-dev-check-")) : path.join(publicDir, env.ASSETS_OUTPUT_DIR || "_assets");
+/** htdocs から見たビルド結果の場所 */
+export const assetsPath = env.ASSETS_OUTPUT_DIR || "_assets";
+export const outDir = usesTempDir ? mkdtempSync(path.join(tmpdir(), "bun-dev-check-")) : path.join(publicDir, assetsPath);
 
 /** dir の中から pattern に合うファイルを探し、絶対パスで返す。dir がなければ空の配列を返す */
 export const findFiles = (dir: string, pattern: string) => (existsSync(dir) ? [...new Bun.Glob(pattern).scanSync({ cwd: dir, absolute: true })].sort() : []);

@@ -17,6 +17,7 @@ package-lock.json
 CLAUDE.md
 docs/
 .claude/worktrees/
+.screen/
 
 
 # Editor directories and files
