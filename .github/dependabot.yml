@@ -10,3 +10,9 @@ updates:
       stylelint:
         patterns:
           - "stylelint*"
+
+  # CI で使うアクション（.github/workflows の uses）
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
