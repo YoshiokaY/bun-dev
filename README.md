@@ -242,6 +242,11 @@ project/
 ### WebP変換
 `CONVERT_TO_WEBP=true` で JPG/PNG を WebP に変換し、元ファイルは htdocs には出力されません（src には残ります）。GIF と SVG は変換しません。
 
+## 依存の更新
+
+- `package.json` にあるパッケージと CI のアクションは、Dependabot が週1回、更新の PR を作ります。CI が成功していればマージできます
+- その先で間接的に使われているパッケージは、`bun.lock` に古い版のまま残りがちです。月1回ほど、または新しい案件を始めるときに `bun update` を実行し、`bun run check`、`bun run build:check`、`bun run check:page` で確かめてください。ブラウザの対応データ（`caniuse-lite` など）もここで新しくなります
+
 ## 脆弱性の確認
 
 PR を出したときと、週1回（月曜の朝）に CI で `bun run audit:check` を実行します。high 以上の脆弱性があると失敗します。
