@@ -13,7 +13,7 @@ jobs:
     steps:
       # リポジトリのチェックアウト
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Bun のセットアップ（常に最新版を使う）
       - name: Setup Bun
