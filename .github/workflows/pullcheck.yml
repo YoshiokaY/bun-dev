@@ -3,7 +3,6 @@ name: CI
 on:
   pull_request:
     branches:
-      - staging
       - main # 必要に応じてリポジトリを追加
     types:
       - opened
@@ -21,8 +20,6 @@ jobs:
       # リポジトリのチェックアウト
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # 全履歴を取得（変更ファイルの検出用）
 
       # Bun のセットアップ（常に最新版を使う）
       - name: Setup Bun
@@ -38,15 +35,6 @@ jobs:
       - name: Audit dependencies
         run: bun run audit:check
 
-      # 変更されたファイルの検出（オプション）
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v46
-        with:
-          files: |
-            src/**/*.{js,ts,scss}
-            htdocs/**/*.html
-
       # 型チェック（エラーがあれば失敗させる）
       - name: Type check
         run: bun run typecheck
@@ -55,23 +43,23 @@ jobs:
       - name: Run Oxlint
         run: bun run lint:check --format=github
 
-      # SCSSのリント
-      - name: Run Stylelint
-        if: steps.changed-files.outputs.any_changed == 'true'
-        run: bun run lint:css
-        continue-on-error: true
-
-      # Stylelintのレポート生成
+      # SCSSの指摘を差分の行にコメントする（表示だけ。合否は次の Run Stylelint で決める）
       - name: Stylelint Report
         uses: reviewdog/action-stylelint@v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
           stylelint_input: "src/**/*.scss"
-          fail_level: error
+          fail_level: none
 
-      # HTMLのリント
+      # SCSSのリント（変更の有無にかかわらず全ファイルを検査し、エラーがあれば失敗させる）
+      - name: Run Stylelint
+        run: bun run lint:css:check
+
+      # HTMLのリント（変更の有無にかかわらず全ファイルを検査し、エラーがあれば失敗させる）
       - name: Run Markuplint
-        if: steps.changed-files.outputs.any_changed == 'true'
         run: sh ./markuplint-check.sh
-        continue-on-error: false #リポート機能が無いのでエラーの場合警告を出す
+
+      # ビルドの確認（依存の更新などでビルドが壊れていれば失敗させる）
+      - name: Build
+        run: bun run build

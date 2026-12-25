@@ -5,3 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # Stylelint 本体と設定・プラグインはバージョンをそろえないと動かないため、1つの PR にまとめる
+      stylelint:
+        patterns:
+          - "stylelint*"
