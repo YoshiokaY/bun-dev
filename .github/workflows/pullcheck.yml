@@ -34,9 +34,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # 脆弱性の確認（Bun 移行のフェーズ4が終わるまでは警告のみ）
+      # 脆弱性の確認（high 以上があれば失敗させる）
+      # 除外中の2件は SVGO が使う domutils の問題。自分たちの SVG しか処理しないので影響は小さい
+      # SVGO が対応したら --ignore を外す
       - name: Audit dependencies
-        run: bun audit || echo "::warning::bun audit で脆弱性が見つかったか、確認に失敗しました"
+        run: bun audit --audit-level=high --ignore=GHSA-42h4-gpjh-8xhf --ignore=GHSA-67qx-9g9r-35qr
 
       # 変更されたファイルの検出（オプション）
       - name: Get changed files
@@ -47,20 +49,9 @@ jobs:
             src/**/*.{js,ts,scss}
             htdocs/**/*.html
 
-      # JavaScript/TypeScriptのリント
-      - name: Run ESLint
-        if: steps.changed-files.outputs.any_changed == 'true'
-        run: bun run lint
-        continue-on-error: true # エラーでも続行
-
-      # ESLintのレポート生成
-      - name: ESLint Report
-        uses: reviewdog/action-eslint@v1
-        with:
-          github_token: ${{ secrets.github_token }}
-          reporter: github-pr-review
-          eslint_flags: "src/**/*.{js,ts}"
-          fail_level: error
+      # JavaScript/TypeScriptのリント（指摘は差分の行に注釈で表示し、エラーがあれば失敗させる）
+      - name: Run Oxlint
+        run: bun run lint:check --format=github
 
       # SCSSのリント
       - name: Run Stylelint

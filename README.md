@@ -11,7 +11,7 @@
 - ✅ WebP変換
 - ✅ Tailwind CSS v4 対応
 - ✅ ライブリロード（Bun.serve）
-- ✅ ESLint / Stylelint / MarkupLint
+- ✅ Oxlint / Stylelint / MarkupLint
 - ✅ 環境変数による設定管理
 
 ## インストール
@@ -80,7 +80,8 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run build:watch` | ビルドの監視のみ |
 | `bun run typecheck` | 型チェックのみ |
 | `bun run serve` | ビルドせず、今の htdocs をブラウザで表示 |
-| `bun run lint` | ESLint実行 |
+| `bun run lint` | Oxlint実行（自動修正あり） |
+| `bun run lint:check` | Oxlint実行（検査のみ・CI用） |
 | `bun run lint:css` | Stylelint実行 |
 | `bun run lint:markup` | MarkupLint実行（自動修正あり） |
 | `bun run lint:markup:check` | MarkupLint実行（検査のみ・CI用） |
@@ -88,10 +89,12 @@ ASSETS_OUTPUT_DIR=_assets
 
 ## リンター・フォーマッター
 
-- **ESLint**: JavaScript/TypeScript
+- **Oxlint**: JavaScript/TypeScript
 - **Stylelint**: SCSS
 - **MarkupLint**: HTML
 - **Prettier**: コードフォーマット
+
+VSCode で開くと、必要な拡張機能（Oxc / Prettier / Stylelint）が推奨として表示されます。
 
 ## ディレクトリ構造
 
