@@ -20,6 +20,8 @@ jobs:
       # リポジトリのチェックアウト
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # 見た目の比較で、マージ先の内容を使う
 
       # Bun のセットアップ（常に最新版を使う）
       - name: Setup Bun
@@ -63,3 +65,22 @@ jobs:
       # ビルドの確認（依存の更新などでビルドが壊れていれば失敗させる）
       - name: Build
         run: bun run build
+
+      # 画面の確認（JS のエラー、読み込みの失敗、横はみ出し、アクセシビリティの重大な問題があれば失敗させる）
+      - name: Check pages
+        run: bun run check:page
+
+      # マージ先との見た目の比較（違いは表示するだけで、失敗にはしない）
+      - name: Compare appearance
+        run: bun run check:visual --base=HEAD^1
+
+      # 撮った画像を、実行結果の画面からダウンロードできるようにする
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: .screen
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

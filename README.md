@@ -12,6 +12,7 @@
 - ✅ Tailwind CSS v4 対応
 - ✅ ライブリロード（Bun.serve）
 - ✅ Oxlint / Stylelint / MarkupLint
+- ✅ ブラウザでの画面の確認と、見た目の比較（Playwright）
 - ✅ 環境変数による設定管理
 
 ## インストール
@@ -80,6 +81,8 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run build:check` | 本番ビルドの成否だけを確認（`htdocs` は書き換えない） |
 | `bun run build:watch` | ビルドの監視のみ |
 | `bun run check` | 型チェック + 全リンターをまとめて実行（検査のみ） |
+| `bun run check:page` | 全ページをブラウザで開いて問題を調べ、画像を保存 |
+| `bun run check:visual` | `main` から分かれた時点と見た目を比較 |
 | `bun run typecheck` | 型チェックのみ |
 | `bun run serve` | ビルドせず、今の htdocs をブラウザで表示 |
 | `bun run lint` | Oxlint実行（自動修正あり） |
@@ -91,13 +94,45 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run lint:all` | 全リンター実行 |
 | `bun run audit:check` | 脆弱性の確認（high 以上で失敗・CI用） |
 
+## 画面の確認
+
+`htdocs` のすべての HTML を、SP（375px）と PC（1280px）の幅で開いて確認します。パソコンに入っている Google Chrome を使います。今の `src` を一時フォルダにビルドして使うので、事前のビルドは不要で、`htdocs` も書き換えません。画像は `.screen/` に保存します（Git の対象外）。
+
+```sh
+bun run check:page                   # 全ページ
+bun run check:page about/            # フォルダやファイルで絞る（htdocs からのパス）
+bun run check:page --browser=webkit  # Safari 系で確認（firefox も指定可）
+```
+
+次の問題があると失敗します。
+
+- JS の例外と `console.error`
+- サイト内のファイルの読み込みの失敗
+- ページの横はみ出し
+- アクセシビリティの重大な問題（[axe-core](https://github.com/dequelabs/axe-core) を使用）
+
+WebKit と Firefox は、使う前に `bunx --bun playwright install webkit` のように入れてください（1つ約300MB）。
+
+### 見た目の比較（VRT）
+
+```sh
+bun run check:visual                 # main から分かれた時点と比べる
+bun run check:visual --base=HEAD     # 最後のコミットと比べる
+```
+
+比べる相手もその場でビルドして撮るので、基準の画像を管理する必要はありません。見た目が変わったページは、`.screen/diff/` に変更前（`before`）、変更後（`after`）、差分（`diff`）の画像を保存します。意図した変更かどうかは人が判断するものなので、違いがあっても失敗にはなりません。
+
+日時や動画など、開くたびに変わる内容は違いとして出ます。`.php` のページは対象外です。
+
+PR の CI でも両方を実行します。画像は、実行結果の画面の Artifacts からダウンロードできます（7日間）。
+
 ## AI エージェントと使う
 
 AI コーディングエージェント向けの手順、書き方、分担のルールは [AGENTS.md](AGENTS.md) にまとめています。
 
 - AGENTS.md に対応したツールは、リポジトリを開くと自動で読み込みます
 - Claude Code は `CLAUDE.md` があると AGENTS.md を読みません。`CLAUDE.md` を置く場合は、先頭に `@AGENTS.md` と書いてください（`CLAUDE.md` は Git の対象外です）
-- エージェントの作業は `bun run check` と `bun run build:check` の成功を完了の条件にしています。どちらもファイルを書き換えないので、人が確認するときにも使えます
+- エージェントの作業は `bun run check` と `bun run build:check` の成功を完了の条件にしています。画面に関わる変更では `bun run check:page` と `bun run check:visual` も使います。どれも Git で管理しているファイルを書き換えないので、人が確認するときにも使えます
 - コミット、push、`main` への反映は人が行います
 
 複数のエージェントに同時に任せるときは、作業ごとにブランチと worktree を用意します。
@@ -139,7 +174,9 @@ project/
 │   ├── build.ts           # 入口（本番ビルド / --watch で監視）
 │   ├── build/             # JS・CSS・画像ごとの処理と設定
 │   ├── dev.ts             # 開発サーバーの入口
-│   └── dev/               # 配信とブラウザの自動更新
+│   ├── dev/               # 配信とブラウザの自動更新
+│   ├── page.ts            # 画面の確認の入口
+│   └── page/              # ページの検査と見た目の比較
 ├── AGENTS.md              # AI エージェント向けの手順
 ├── package.json
 └── その他設定ファイル
