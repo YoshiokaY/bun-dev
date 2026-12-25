@@ -49,6 +49,10 @@ jobs:
             src/**/*.{js,ts,scss}
             htdocs/**/*.html
 
+      # 型チェック（エラーがあれば失敗させる）
+      - name: Type check
+        run: bun run typecheck
+
       # JavaScript/TypeScriptのリント（指摘は差分の行に注釈で表示し、エラーがあれば失敗させる）
       - name: Run Oxlint
         run: bun run lint:check --format=github

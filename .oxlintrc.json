@@ -1,9 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
-  // 初期設定のルールは使わず、使うルールをすべて下に書く（ESLint の recommended と同じ内容）
+  // 初期設定のルールは使わず、使うルールをすべて下に書く（ESLint の recommended と同じ内容＋型情報を使うルール）
   "categories": { "correctness": "off" },
-  "options": { "reportUnusedDisableDirectives": "warn" },
+  "options": { "typeAware": true, "reportUnusedDisableDirectives": "warn" },
   "env": { "builtin": true, "browser": true, "node": true, "commonjs": true, "jquery": true },
   // チェック対象外（node_modules と .gitignore のファイルは初期設定で対象外）
   "ignorePatterns": ["*.cjs", "*.config.*", "**/plugins/**", "**/htdocs/**", "**/check/**"],
@@ -72,7 +72,17 @@
     "typescript/no-wrapper-object-types": "error",
     "typescript/prefer-as-const": "error",
     "typescript/prefer-namespace-keyword": "error",
-    "typescript/triple-slash-reference": "error"
+    "typescript/triple-slash-reference": "error",
+
+    // 型情報を使って間違いを見つけるルール（oxlint-tsgolint が必要）
+    "typescript/await-thenable": "error",
+    "typescript/no-array-delete": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-implied-eval": "error",
+    // addEventListener などに async 関数を渡す書き方は許す
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": false }]
   },
   "overrides": [
     {

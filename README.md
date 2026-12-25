@@ -89,7 +89,7 @@ ASSETS_OUTPUT_DIR=_assets
 
 ## リンター・フォーマッター
 
-- **Oxlint**: JavaScript/TypeScript
+- **Oxlint**: JavaScript/TypeScript（型情報を使うルールを含む）
 - **Stylelint**: SCSS
 - **MarkupLint**: HTML
 - **Prettier**: コードフォーマット

@@ -1,20 +1,21 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2023",
     "module": "ES2020",
     "types": ["jquery", "node"],
-    "lib": ["ES2020", "DOM"],
+    "lib": ["ES2023", "DOM"],
     "strict": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
+    "noEmit": true, // 型チェックだけに使う（出力は Bun.build が行う）
+    "allowImportingTsExtensions": true, // TSファイルからも .ts つきで読み込めるように
     "allowJs": true, // JSファイルからTSをインポート可能に
-    "baseUrl": "./",
     "paths": {
-      "@/*": ["src/*"] // エイリアスの設定（オプション）
+      "@/*": ["./src/*"] // エイリアスの設定（オプション）
     }
   },
   "include": ["src/**/*"],
