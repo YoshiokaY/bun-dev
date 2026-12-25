@@ -66,6 +66,10 @@ jobs:
       - name: Build
         run: bun run build
 
+      # 日本語フォントのインストール（GitHub の環境にはなく、画像の日本語が「□」になるため）
+      - name: Install Japanese fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+
       # 画面の確認（JS のエラー、読み込みの失敗、横はみ出し、アクセシビリティの重大な問題があれば失敗させる）
       - name: Check pages
         run: bun run check:page
