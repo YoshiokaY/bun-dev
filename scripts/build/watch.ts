@@ -1,10 +1,10 @@
-import { watch } from "node:fs";
+import { existsSync, watch } from "node:fs";
 import path from "node:path";
-import { findFiles, publicDir, srcDir } from "./config";
+import { findFiles, partsDir, publicDir, srcDir } from "./config";
 import { buildImg } from "./img";
-import { cssTask, jsTask, runTasks, type Task } from "./tasks";
+import { cssTask, jsTask, partsTask, runTasks, type Task } from "./tasks";
 
-/** src と htdocs の HTML を監視し、変更に関係する処理だけをやり直す */
+/** src（共通部分を含む）と htdocs の HTML を監視し、変更に関係する処理だけをやり直す */
 export const startWatch = () => {
   let changedFiles = new Set<string>();
   let timer: Timer | undefined;
@@ -14,6 +14,9 @@ export const startWatch = () => {
     const files = [...changedFiles];
     changedFiles = new Set();
     const isIn = (dir: string) => (file: string) => file.startsWith(path.join(srcDir, dir) + path.sep);
+
+    // Tailwind が読む HTML をそろえてから、ほかの処理に進む
+    if (files.some((file) => !file.startsWith(srcDir + path.sep))) await runTasks([partsTask]);
 
     const tasks: Task[] = [];
     if (files.some(isIn("js"))) tasks.push(jsTask);
@@ -38,6 +41,11 @@ export const startWatch = () => {
   watch(srcDir, { recursive: true }, (_, name) => {
     if (name) onChange(path.join(srcDir, name));
   });
+  if (existsSync(partsDir)) {
+    watch(partsDir, (_, name) => {
+      if (name?.endsWith(".html")) onChange(path.join(partsDir, name));
+    });
+  }
   watch(publicDir, { recursive: true }, (_, name) => {
     if (name && /\.(html|php)$/.test(name)) onChange(path.join(publicDir, name));
   });

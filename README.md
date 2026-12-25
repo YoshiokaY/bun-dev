@@ -13,6 +13,7 @@
 - ✅ ライブリロード（Bun.serve）
 - ✅ Oxlint / Stylelint / MarkupLint
 - ✅ ブラウザでの画面の確認と、見た目の比較（Playwright）
+- ✅ ヘッダーなどの共通部分の一括管理と、ひな形からのページ作成
 - ✅ 環境変数による設定管理
 
 ## インストール
@@ -55,6 +56,9 @@ COMPRESS_IMAGES=false
 # 画像をWebPに変換する（デフォルト: false）
 CONVERT_TO_WEBP=false
 
+# 共通部分とひな形のリンクを相対パスにする（デフォルト: false）
+RELATIVE_PATH=false
+
 # アセット出力先ディレクトリ（デフォルト: htdocs/_assets配下に出力）
 ASSETS_OUTPUT_DIR=_assets
 ```
@@ -63,6 +67,8 @@ ASSETS_OUTPUT_DIR=_assets
 
 ### 開発ファイル
 - **HTML**: `htdocs/` 配下に直接配置
+- **共通部分**: `src/_parts/` 配下（各ページの目印の間に書き込む）
+- **ページのひな形**: `src/_templates/page.html`
 - **SCSS**: `src/_assets/css/` 配下（`_`で始まらないファイルがビルド対象）
 - **JS/TS**: `src/_assets/js/` 配下の直下ファイル
 - **画像**: `src/_assets/img/` 配下
@@ -72,6 +78,38 @@ ASSETS_OUTPUT_DIR=_assets
 - **JS**: `htdocs/{ASSETS_OUTPUT_DIR}/js/`
 - **画像**: `htdocs/{ASSETS_OUTPUT_DIR}/img/`
 
+## ページの追加
+
+```sh
+bun run new about/company --title="会社概要"   # htdocs/about/company/index.html
+bun run new about/map.html --title="地図"      # ファイル名を指定する場合
+```
+
+ひな形（`src/_templates/page.html`）から、共通部分の入ったページを作ります。`--description="説明文"` を付けると meta description も入ります。
+
+### 共通部分
+
+ヘッダーなどは `src/_parts/` で管理し、各ページの目印の間に書き込みます。
+
+```html
+<!-- part:header -->
+（src/_parts/header.html の内容が入る）
+<!-- /part:header -->
+```
+
+- `src/_parts/` のファイルを編集すると、目印のある全ページに反映されます。`bun start` の間は自動で、それ以外では `bun run parts` を実行します。`bun run build` では反映しません
+- 目印の間を直接編集しても、次に反映したときに上書きされます。ずれたページがあると、`bun run check` と CI が失敗します
+- 目印のないページは変更しません。既存のページは、目印を書き足したものから共通化できます
+- ファイルを足せば、共通部分を増やせます（`src/_parts/cta.html` なら `<!-- part:cta -->` と `<!-- /part:cta -->`）。共通部分の中で、ほかの共通部分は使えません
+- そのページ自身へのリンクには、`aria-current="page"` を自動で付けます
+- 使えるのは UTF-8 のページだけです
+
+### 相対パスにする場合
+
+共通部分とひな形のリンクは、`/about/` のように `/` から書きます。`.env` で `RELATIVE_PATH=true` にすると、書き込むときに `../about/` のような、ページの深さに合わせた相対パスへ変換します。設定を変えたら `bun run parts` を実行してください。
+
+変換するのは、共通部分と、`bun run new` で作るときのひな形だけです。既存のページの本文、`style` 属性や JS の中のパスは変わりません。
+
 ## コマンド
 
 | コマンド | 説明 |
@@ -80,7 +118,10 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run build` | 型チェック + 本番ビルド |
 | `bun run build:check` | 本番ビルドの成否だけを確認（`htdocs` は書き換えない） |
 | `bun run build:watch` | ビルドの監視のみ |
-| `bun run check` | 型チェック + 全リンターをまとめて実行（検査のみ） |
+| `bun run new <パス> --title="…"` | ひな形から新しいページを作成 |
+| `bun run parts` | 共通部分を全ページに反映 |
+| `bun run parts:check` | 共通部分とずれたページがないかを確認（検査のみ・CI用） |
+| `bun run check` | 型チェック + 全リンター + 共通部分のずれをまとめて確認（検査のみ） |
 | `bun run check:page` | 全ページをブラウザで開いて問題を調べ、画像を保存 |
 | `bun run check:visual` | `main` から分かれた時点と見た目を比較 |
 | `bun run typecheck` | 型チェックのみ |
@@ -165,6 +206,8 @@ project/
 │   │   └── img/
 │   └── sample.html
 ├── src/                   # ソースファイル
+│   ├── _parts/            # 共通部分（ヘッダーなど）
+│   ├── _templates/        # 新しいページのひな形
 │   └── _assets/
 │       ├── css/           # SCSS
 │       ├── js/            # JavaScript/TypeScript
@@ -175,6 +218,9 @@ project/
 │   ├── build/             # JS・CSS・画像ごとの処理と設定
 │   ├── dev.ts             # 開発サーバーの入口
 │   ├── dev/               # 配信とブラウザの自動更新
+│   ├── new.ts             # ページの作成
+│   ├── parts.ts           # 共通部分の反映の入口
+│   ├── parts/             # 共通部分の書き込みとリンクの変換
 │   ├── page.ts            # 画面の確認の入口
 │   └── page/              # ページの検査と見た目の比較
 ├── AGENTS.md              # AI エージェント向けの手順

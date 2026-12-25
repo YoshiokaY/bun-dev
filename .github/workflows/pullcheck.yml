@@ -62,6 +62,10 @@ jobs:
       - name: Run Markuplint
         run: sh ./markuplint-check.sh
 
+      # 共通部分の確認（src/_parts とずれたページがあれば失敗させる）
+      - name: Check shared parts
+        run: bun run parts:check
+
       # ビルドの確認（依存の更新などでビルドが壊れていれば失敗させる）
       - name: Build
         run: bun run build

@@ -1,4 +1,6 @@
 import { Exception as SassException } from "sass";
+import { syncParts } from "../parts/sync";
+import { InputError } from "./config";
 import { buildCss } from "./css";
 import { buildImg } from "./img";
 import { buildJs } from "./js";
@@ -7,7 +9,7 @@ export type Task = { name: string; run: () => Promise<void> };
 
 /** 書き間違いによるエラーは、内部の呼び出し履歴を除いて要点だけを表示する */
 const formatError = (error: unknown): string => {
-  if (error instanceof SassException) return error.message;
+  if (error instanceof SassException || error instanceof InputError) return error.message;
   if (error instanceof AggregateError) return error.errors.map((e) => Bun.inspect(e)).join("\n");
   return Bun.inspect(error);
 };
@@ -24,6 +26,8 @@ export const runTasks = async (tasks: Task[]) => {
   return isSuccess;
 };
 
+/** htdocs の HTML を書き換えるので、開発時（監視中）だけ使う */
+export const partsTask: Task = { name: "parts", run: async () => void (await syncParts()) };
 export const jsTask: Task = { name: "js", run: buildJs };
 export const cssTask: Task = { name: "css", run: buildCss };
 export const allTasks: Task[] = [jsTask, cssTask, { name: "img", run: () => buildImg() }];

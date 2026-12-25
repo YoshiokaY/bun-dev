@@ -12,7 +12,7 @@ AI コーディングエージェント向けの手順です。人向けの説�
 4. 次のコマンドで確認する。**失敗が残っている間は完了にしない**
 
 ```sh
-bun run check        # 型チェックと全リンター
+bun run check        # 型チェック、全リンター、共通部分のずれ
 bun run build:check  # 本番ビルドの成否
 
 # HTML、SCSS、JS、画像、依存、ビルドスクリプトを変えたとき
@@ -30,7 +30,9 @@ bun run check:visual # main から分かれた時点と見た目を比較
 
 | 場所 | 内容 |
 |---|---|
-| `htdocs/**/*.html` | HTML。直接編集する |
+| `htdocs/**/*.html` | HTML。直接編集する（`<!-- part:… -->` の目印の間を除く） |
+| `src/_parts/` | ヘッダーなど、複数のページで使う共通部分 |
+| `src/_templates/page.html` | 新しいページのひな形 |
 | `src/_assets/css/` | SCSS。ページごとに `pages/_<名前>.scss` を作り、`style.scss` で `@use` する |
 | `src/_assets/css/abstracts/` | 変数、mixin、関数。`@use "../abstracts" as *;` で使う |
 | `src/_assets/js/` | JS / TS。直下のファイルがそれぞれ1つの出力になる。部品は `class/` に置いて import する |
@@ -38,6 +40,20 @@ bun run check:visual # main から分かれた時点と見た目を比較
 | `scripts/` | ビルドと開発サーバー。サイトの制作では変更しない |
 
 **`htdocs/_assets/` は `src/` から作られる出力です。直接編集しないでください。** HTML からは `/_assets/css/style.css` のように参照します。
+
+## ページの追加と共通部分
+
+新しいページは、HTML を一から書いたりほかのページをコピーしたりせず、次のコマンドで作ってから `<main>` の中を編集します。
+
+```sh
+bun run new about/company --title="会社概要" --description="説明文"  # htdocs/about/company/index.html
+```
+
+- **目印の間は直接編集しない**：`<!-- part:header -->` から `<!-- /part:header -->` までは `src/_parts/header.html` の内容で上書きされる。`src/_parts/` を編集し、`bun run parts` で全ページに反映する（`bun start` の間は自動）
+- **共通部分のリンクは `/about/` のように `/` から書く**：`.env` の `RELATIVE_PATH=true` なら、書き込むときに相対パスへ変換される。そのページ自身へのリンクには `aria-current="page"` が自動で付く
+- 目印の外に自分で書くリンクは変換されない。`RELATIVE_PATH=true` の案件では相対パスで書く
+- **共通部分に `<h1>` を入れない**：ページごとの見出しと重なる
+- 共通部分を増やすときは、`src/_parts/<名前>.html` を作り、使うページに `<!-- part:<名前> -->` と `<!-- /part:<名前> -->` を書く
 
 ## 書き方
 
@@ -87,6 +103,7 @@ bun run check:visual # main から分かれた時点と見た目を比較
   - `package.json` と `bun.lock`
   - `src/_assets/css/style.scss`（`@use` の追加）
   - `src/_assets/css/abstracts/`
+  - `src/_parts/`（反映すると、目印のある全ページが変わる）
 - `bun run build` は、全員の変更をまとめたあとに1回だけ実行する
 
 **担当する側**
