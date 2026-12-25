@@ -31,7 +31,7 @@
     "@types/bun": "^1.5.0",
     "@types/jquery": "^3.5.32",
     "@types/node": "^20.11.0",
-    "autoprefixer": "^10.4.21",
+    "autoprefixer": "^10.7.1",
     "jquery": "^3.7.1",
     "markuplint": "^5.7.0",
     "oxlint": "^1.99.0",
