@@ -77,7 +77,9 @@ ASSETS_OUTPUT_DIR=_assets
 |---------|------|
 | `bun start` | 開発サーバー起動（ビルドの監視 + ブラウザ表示） |
 | `bun run build` | 型チェック + 本番ビルド |
+| `bun run build:check` | 本番ビルドの成否だけを確認（`htdocs` は書き換えない） |
 | `bun run build:watch` | ビルドの監視のみ |
+| `bun run check` | 型チェック + 全リンターをまとめて実行（検査のみ） |
 | `bun run typecheck` | 型チェックのみ |
 | `bun run serve` | ビルドせず、今の htdocs をブラウザで表示 |
 | `bun run lint` | Oxlint実行（自動修正あり） |
@@ -88,6 +90,24 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run lint:markup:check` | MarkupLint実行（検査のみ・CI用） |
 | `bun run lint:all` | 全リンター実行 |
 | `bun run audit:check` | 脆弱性の確認（high 以上で失敗・CI用） |
+
+## AI エージェントと使う
+
+AI コーディングエージェント向けの手順、書き方、分担のルールは [AGENTS.md](AGENTS.md) にまとめています。
+
+- AGENTS.md に対応したツールは、リポジトリを開くと自動で読み込みます
+- Claude Code は `CLAUDE.md` があると AGENTS.md を読みません。`CLAUDE.md` を置く場合は、先頭に `@AGENTS.md` と書いてください（`CLAUDE.md` は Git の対象外です）
+- エージェントの作業は `bun run check` と `bun run build:check` の成功を完了の条件にしています。どちらもファイルを書き換えないので、人が確認するときにも使えます
+- コミット、push、`main` への反映は人が行います
+
+複数のエージェントに同時に任せるときは、作業ごとにブランチと worktree を用意します。
+
+```sh
+git worktree add ../bun-dev-contact -b feature/contact
+cd ../bun-dev-contact && bun install
+```
+
+全員の変更をまとめたら、最後に1回だけビルドして `htdocs` に反映します。
 
 ## リンター・フォーマッター
 
@@ -120,6 +140,7 @@ project/
 │   ├── build/             # JS・CSS・画像ごとの処理と設定
 │   ├── dev.ts             # 開発サーバーの入口
 │   └── dev/               # 配信とブラウザの自動更新
+├── AGENTS.md              # AI エージェント向けの手順
 ├── package.json
 └── その他設定ファイル
 ```

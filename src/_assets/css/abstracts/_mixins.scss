@@ -6,14 +6,14 @@
 
 // メディアクエリ
 // ------------------------------------------------
+// モバイルファースト：SP用のスタイルを先に書き、PC用の差分を「@include mq() { }」で上書きする
 // 引数：$type      どのような範囲を指定するか
+//                  pc      PCサイズ（省略時）
 //                  sp      SPサイズ
-//                  pc      PCサイズ
-// 使い方：「spサイズ」の場合は「@include mq(sp) { }」
-//        「pcサイズ」の場合は「@include mq() { }」
-// デフォルトではモバイルファースト
+// 使い方：「pcサイズ」の場合は「@include mq() { }」
+//        「spサイズ」だけに当てたい場合は「@include mq(sp) { }」
 // ------------------------------------------------
-@mixin mq($type: sp, $value1: $brakePoint) {
+@mixin mq($type: pc, $value1: $brakePoint) {
   $reverse: "";
   $widthType: "max";
   @if $type == pc {
