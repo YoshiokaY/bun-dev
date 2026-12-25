@@ -82,7 +82,8 @@ ASSETS_OUTPUT_DIR=_assets
 | `bun run serve` | ビルドせず、今の htdocs をブラウザで表示 |
 | `bun run lint` | Oxlint実行（自動修正あり） |
 | `bun run lint:check` | Oxlint実行（検査のみ・CI用） |
-| `bun run lint:css` | Stylelint実行 |
+| `bun run lint:css` | Stylelint実行（自動修正あり） |
+| `bun run lint:css:check` | Stylelint実行（検査のみ・CI用） |
 | `bun run lint:markup` | MarkupLint実行（自動修正あり） |
 | `bun run lint:markup:check` | MarkupLint実行（検査のみ・CI用） |
 | `bun run lint:all` | 全リンター実行 |
