@@ -4,9 +4,12 @@ import { assetsPath, findFiles, rootDir } from "../build/config";
 /** 画像の保存先（Git の対象外） */
 export const screenDir = path.join(rootDir, ".screen");
 
+/** 引数で渡されたパスを、htdocs からのパスにそろえる（htdocs/about/ と /about/ は、どちらも about/） */
+export const toSitePath = (input: string) => path.posix.normalize(input.replaceAll("\\", "/")).replace(/^(\.?\/)?(htdocs(\/|$))?/, "");
+
 /** dir の中の HTML を、dir からの相対パスで返す。filters があれば、一致するファイルかフォルダに絞る */
 export const listPages = (dir: string, filters: string[]) => {
-  const targets = filters.map((filter) => path.posix.normalize(filter.replaceAll("\\", "/")).replace(/^(\.?\/)?(htdocs(\/|$))?/, ""));
+  const targets = filters.map(toSitePath);
   return findFiles(dir, "**/*.html")
     .map((file) => path.relative(dir, file).split(path.sep).join("/"))
     .filter((page) => targets.length === 0 || targets.some((target) => page === target || page.startsWith(target === "" || target.endsWith("/") ? target : `${target}/`)));

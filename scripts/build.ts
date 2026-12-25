@@ -6,7 +6,7 @@
  */
 import { rm } from "node:fs/promises";
 import { findFiles, isCheck, isWatch, outDir } from "./build/config";
-import { allTasks, runTasks } from "./build/tasks";
+import { allTasks, partsTask, runTasks } from "./build/tasks";
 import { startWatch } from "./build/watch";
 
 if (isCheck) {
@@ -14,6 +14,7 @@ if (isCheck) {
   await rm(outDir, { recursive: true, force: true });
   if (!isSuccess) process.exit(1);
 } else if (isWatch) {
+  await runTasks([partsTask]);
   startWatch();
   await runTasks(allTasks);
 } else {

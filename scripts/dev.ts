@@ -4,12 +4,13 @@
  *   bun scripts/dev.ts --serve-only  ビルドせず、今の htdocs を表示する
  *   --no-open を付けると、ブラウザを自動で開かない
  */
-import { allTasks, runTasks } from "./build/tasks";
+import { allTasks, partsTask, runTasks } from "./build/tasks";
 import { startWatch } from "./build/watch";
 import { openBrowser } from "./dev/open";
 import { startServer } from "./dev/server";
 
 if (!process.argv.includes("--serve-only")) {
+  await runTasks([partsTask]);
   startWatch();
   await runTasks(allTasks);
 }
