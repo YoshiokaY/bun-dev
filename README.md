@@ -7,10 +7,10 @@
 
 - ✅ SCSS → CSS コンパイル
 - ✅ TypeScript → JavaScript トランスパイル
-- ✅ 画像圧縮（Bun.Image / gifsicle / SVGO）
+- ✅ 画像圧縮（Bun.Image / SVGO）
 - ✅ WebP変換
 - ✅ Tailwind CSS v4 対応
-- ✅ ライブリロード（BrowserSync）
+- ✅ ライブリロード（Bun.serve）
 - ✅ ESLint / Stylelint / MarkupLint
 - ✅ 環境変数による設定管理
 
@@ -28,7 +28,11 @@ bun install
 bun start
 ```
 
-http://localhost:3000 でサイトが開きます。
+http://localhost:3000 でサイトが開きます（使用中なら 3001 以降の空いている番号）。
+
+- HTML・JS を変更すると画面を読み直し、CSS だけの変更なら画面はそのままで CSS を差し替えます
+- 起動時に表示される「スマホなど」の URL は、同じネットワークの端末から開けます。共用のネットワークでは、ほかの人からも見える点に注意してください
+- ブラウザを自動で開きたくない場合は `bun start --no-open` を使います
 
 ## ビルド
 
@@ -71,11 +75,11 @@ ASSETS_OUTPUT_DIR=_assets
 
 | コマンド | 説明 |
 |---------|------|
-| `bun start` | 開発サーバー起動（ビルドの監視 + BrowserSync） |
+| `bun start` | 開発サーバー起動（ビルドの監視 + ブラウザ表示） |
 | `bun run build` | 型チェック + 本番ビルド |
 | `bun run build:watch` | ビルドの監視のみ |
 | `bun run typecheck` | 型チェックのみ |
-| `bun run serve` | BrowserSyncのみ起動 |
+| `bun run serve` | ビルドせず、今の htdocs をブラウザで表示 |
 | `bun run lint` | ESLint実行 |
 | `bun run lint:css` | Stylelint実行 |
 | `bun run lint:markup` | MarkupLint実行（自動修正あり） |
@@ -108,7 +112,9 @@ project/
 ├── .env                   # 環境設定
 ├── scripts/               # ビルドスクリプト
 │   ├── build.ts           # 入口（本番ビルド / --watch で監視）
-│   └── build/             # JS・CSS・画像ごとの処理と設定
+│   ├── build/             # JS・CSS・画像ごとの処理と設定
+│   ├── dev.ts             # 開発サーバーの入口
+│   └── dev/               # 配信とブラウザの自動更新
 ├── package.json
 └── その他設定ファイル
 ```
@@ -119,7 +125,7 @@ project/
 `COMPRESS_IMAGES=true` で以下の最適化を実行：
 - **JPEG**: Bun.Image (品質80、プログレッシブ)
 - **PNG**: Bun.Image (256色に減色)
-- **GIF**: gifsicle (インターレース有効)
+- **GIF**: 圧縮せずそのまま出力
 - **SVG**: SVGO (viewBox保持)
 
 圧縮して元より大きくなる画像は、元のまま出力します。

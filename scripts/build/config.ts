@@ -4,7 +4,8 @@ import { mkdir } from "node:fs/promises";
 // .env は Bun が自動で読み込む
 const env = process.env;
 
-export const isWatch = process.argv.includes("--watch");
+/** 監視しながらのビルドか（scripts/dev.ts は常に監視する） */
+export const isWatch = process.argv.includes("--watch") || path.basename(Bun.main) === "dev.ts";
 
 /** CSS・JS を圧縮する（デフォルト: true） */
 export const shouldMinify = env.MINIFY !== "false";

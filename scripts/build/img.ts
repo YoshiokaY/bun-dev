@@ -1,5 +1,4 @@
 import path from "node:path";
-import gifsicle from "gifsicle";
 import { optimize } from "svgo";
 import { findFiles, outDir, shouldCompressImages, shouldConvertToWebP, srcDir, writeIfChanged } from "./config";
 
@@ -12,12 +11,12 @@ const compress = async (file: string, ext: string): Promise<string | Uint8Array>
       return new Bun.Image(file).jpeg({ quality: 80, progressive: true }).bytes();
     case ".png":
       return new Bun.Image(file).png({ palette: true, compressionLevel: 9 }).bytes();
-    case ".gif":
-      // Bun.Image は GIF を書き出せない
-      return Bun.$`${gifsicle} --no-warnings --no-app-extensions --interlace --optimize=1 ${file}`.quiet().then(({ stdout }) => stdout);
-    default:
+    case ".svg":
       // Bun.Image は SVG に対応していない。viewBox は SVGO 4 の標準設定で残る
       return optimize(await Bun.file(file).text(), { path: file }).data;
+    default:
+      // GIF は Bun.Image で書き出せないので、圧縮せずそのまま出力する
+      return Bun.file(file).bytes();
   }
 };
 

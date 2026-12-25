@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # 脆弱性の確認（Bun 移行のフェーズ3が終わるまでは警告のみ）
+      # 脆弱性の確認（Bun 移行のフェーズ4が終わるまでは警告のみ）
       - name: Audit dependencies
         run: bun audit || echo "::warning::bun audit で脆弱性が見つかったか、確認に失敗しました"
 
